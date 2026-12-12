@@ -52,7 +52,7 @@ Tests: `pytest`
 | `ANTHROPIC_API_KEY` | | Needed for `claude` |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model |
 | `GEMINI_API_KEY` | | Needed for `gemini` (also `pip install google-genai`) |
-| `GEMINI_MODEL` | `gemini-2.5-pro` | Gemini model |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model |
 | `MAX_POSTS_PER_SOURCE` | `40` | Cost and speed cap per source |
 | `MAX_SOURCES` | `8` | Sources per check |
 | `APP_ACCESS_CODE` | | If set, people must enter this code to run a check, so strangers can't spend your credits |

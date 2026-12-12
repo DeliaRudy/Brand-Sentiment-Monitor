@@ -24,7 +24,7 @@ class Settings:
     # Analysis
     llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "claude").lower())
     anthropic_model: str = field(default_factory=lambda: os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5"))
-    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-pro"))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.8-flash"))
     classify_batch_size: int = field(default_factory=lambda: _int("CLASSIFY_BATCH_SIZE", 40))
 
     # Product rules
