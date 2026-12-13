@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vibe Check: social sentiment for anything</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/chart.umd.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span class="dot"></span> Vibe Check</div>
+      <p class="tagline">See how people really feel about a festival, business, brand or person, and whether it matches your goals.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="check-form" class="card" novalidate>
+      <section class="step">
+        <h2><span class="num">1</span> What are we checking?</h2>
+        <label for="title">Name <span class="muted">(optional)</span></label>
+        <input id="title" maxlength="120" placeholder="e.g. Sunwave Fest 2026" />
+
+        <label for="context">Context and goals</label>
+        <textarea id="context" rows="7" placeholder="Describe the subject, who it's for, and what success looks like. The more specific your goals, the sharper the analysis."></textarea>
+        <div class="row between small">
+          <span id="context-count" class="muted">0 / 200 characters minimum</span>
+          <button type="button" class="link" id="fill-sample">Use the festival example</button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">2</span> What do you want to know?</h2>
+        <div class="modes" role="radiogroup">
+          <label class="mode">
+            <input type="radio" name="mode" value="sentiment" checked />
+            <span class="mode-body"><strong>Vibe over time</strong><span>How the mood is changing week by week, and why.</span></span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="goal_match" />
+            <span class="mode-body"><strong>Goal match</strong><span>Does the conversation show you're hitting your goals? Where are the gaps?</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">3</span> Where should we look?</h2>
+        <p class="muted small">Add accounts, hashtags, search terms or links to specific posts. For a post link, we read its comments.</p>
+        <div id="sources"></div>
+        <button type="button" class="secondary" id="add-source">+ Add a source</button>
+        <label class="check">
+          <input type="checkbox" id="use-sample" /> Skip scraping and use sample posts (a fictional festival)
+        </label>
+        <p id="scrape-note" class="note hidden">Live scraping isn't set up on this server yet, so sample posts will be used.</p>
+      </section>
+
+      <section class="step hidden" id="access-step">
+        <label for="access-code">Access code</label>
+        <input id="access-code" type="password" autocomplete="off" />
+      </section>
+
+      <div class="row end">
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="run">Run vibe check</button>
+      </div>
+    </form>
+
+    <section id="progress" class="card hidden" aria-live="polite">
+      <div class="spinner"></div>
+      <p id="progress-text">Starting…</p>
+      <p class="muted small">Collecting posts can take a minute or two.</p>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="card hero">
+        <div>
+          <p class="eyebrow" id="r-eyebrow"></p>
+          <h1 id="r-headline"></h1>
+          <p id="r-summary"></p>
+        </div>
+        <div class="scores">
+          <div class="score"><div class="score-num" id="r-vibe"></div><div class="muted small">Vibe score</div></div>
+          <div class="score hidden" id="r-goal-wrap"><div class="score-num" id="r-goal"></div><div class="muted small">Goal match</div></div>
+        </div>
+      </div>
+
+      <div id="r-warnings"></div>
+
+      <div class="grid">
+        <div class="card"><h3>Sentiment over time</h3><div class="chart"><canvas id="timeline-chart"></canvas></div><p class="muted small" id="timeline-empty"></p></div>
+        <div class="card"><h3>Overall mix</h3><div class="chart"><canvas id="mix-chart"></canvas></div></div>
+      </div>
+      <div class="card"><h3>What people talk about</h3><p class="muted small">Bar length shows how often a theme comes up; colour shows how people feel about it.</p><div class="chart tall"><canvas id="themes-chart"></canvas></div></div>
+
+      <div class="grid three">
+        <div class="card insight good"><h3 id="h-highlights">What's working</h3><ul id="r-highlights"></ul></div>
+        <div class="card insight bad"><h3 id="h-risks">Risks</h3><ul id="r-risks"></ul></div>
+        <div class="card insight act"><h3>What to do next</h3><ul id="r-recs"></ul></div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h3>Posts</h3>
+          <select id="post-filter" aria-label="Filter posts">
+            <option value="all">All</option><option value="positive">Positive</option>
+            <option value="neutral">Neutral</option><option value="negative">Negative</option>
+          </select>
+        </div>
+        <div id="r-posts" class="posts"></div>
+      </div>
+
+      <div class="row end actions">
+        <button class="secondary" id="export-csv">Download CSV</button>
+        <button class="secondary" id="export-json">Download JSON</button>
+        <button class="secondary" onclick="window.print()">Print / save PDF</button>
+        <button class="primary" id="new-check">New check</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap muted small">Scraping by Apify · Analysis by <span id="provider-name">AI</span></footer>
+
+  <template id="source-row">
+    <div class="source">
+      <select class="platform" aria-label="Platform">
+        <option value="tiktok">TikTok</option><option value="instagram">Instagram</option>
+        <option value="x">X / Twitter</option><option value="reddit">Reddit</option>
+      </select>
+      <select class="kind" aria-label="Type">
+        <option value="hashtag">Hashtag</option><option value="profile">Account</option>
+        <option value="search">Search</option><option value="url">Post link</option>
+      </select>
+      <input class="value" placeholder="#sunwavefest" aria-label="Value" />
+      <button type="button" class="icon remove" aria-label="Remove source">✕</button>
+    </div>
+  </template>
+</body>
+</html>

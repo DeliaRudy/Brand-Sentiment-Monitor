@@ -1,0 +1,16 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/DeliaRudy/Brand-Sentiment-Monitor
+services:
+  - type: web
+    name: vibe-check
+    runtime: docker
+    plan: free  # free instances sleep when idle; switch to starter to keep it always on
+    healthCheckPath: /healthz
+    envVars:
+      - key: APIFY_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: claude
+      - key: APP_ACCESS_CODE
+        sync: false
